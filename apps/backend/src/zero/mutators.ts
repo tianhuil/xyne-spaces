@@ -7166,7 +7166,7 @@ export function createMutators(
             } catch (error) {
               logger.error(`[Workload Sync] Failed after archiving ticket ${id}:`, error);
             }
-            requestGroupDrain(ticket.userGroupId, 'archive');
+            requestGroupDrain(ticket.userGroupId, ticket.workspaceId, 'archive');
           });
 
           await tx.mutate.ticket_activities.insert({
@@ -8215,10 +8215,10 @@ export function createMutators(
           });
 
           if (maxWorkload !== undefined && maxWorkload !== userGroup.maxWorkload) {
-            asyncTasks.push(async () => requestGroupDrain(userGroupId, 'max workload'));
+            asyncTasks.push(async () => requestGroupDrain(userGroupId, authData.workspaceId, 'max workload'));
           }
           if (capOverflowPriority) {
-            asyncTasks.push(async () => requestGroupDrain(userGroupId, 'cap overflow'));
+            asyncTasks.push(async () => requestGroupDrain(userGroupId, authData.workspaceId, 'cap overflow'));
           }
 
           if (userRoleUpdates) {
@@ -8317,7 +8317,7 @@ export function createMutators(
             isActive: false,
             updatedAt: timestamp,
           });
-          asyncTasks.push(async () => requestGroupDrain(userGroupId, 'group deactivated'));
+          asyncTasks.push(async () => requestGroupDrain(userGroupId, authData.workspaceId, 'group deactivated'));
         },
       ),
       reactivate: defineContractMutator('userGroup.reactivate',
@@ -8335,7 +8335,7 @@ export function createMutators(
             isActive: true,
             updatedAt: timestamp,
           });
-          asyncTasks.push(async () => requestGroupDrain(userGroupId, 'group reactivated'));
+          asyncTasks.push(async () => requestGroupDrain(userGroupId, authData.workspaceId, 'group reactivated'));
         },
       ),
       addUsers: defineContractMutator('userGroup.addUsers',
@@ -8400,7 +8400,7 @@ export function createMutators(
             });
           }
           if (userIdsToAdd.length > 0) {
-            asyncTasks.push(async () => requestGroupDrain(userGroupId, 'members added'));
+            asyncTasks.push(async () => requestGroupDrain(userGroupId, authData.workspaceId, 'members added'));
           }
         },
       ),
@@ -8456,7 +8456,7 @@ export function createMutators(
             });
           }
           if (removedUserIds.length > 0) {
-            asyncTasks.push(async () => requestGroupDrain(userGroupId, 'members removed'));
+            asyncTasks.push(async () => requestGroupDrain(userGroupId, authData.workspaceId, 'members removed'));
           }
         },
       ),
@@ -11322,7 +11322,7 @@ export function createMutators(
               }
             });
           }
-          asyncTasks.push(async () => requestGroupDrain(userGroupId, 'assignment config'));
+          asyncTasks.push(async () => requestGroupDrain(userGroupId, authData.workspaceId, 'assignment config'));
         },
       ),
       toggleGroupAutoRotation: defineContractMutator('assignmentConfig.toggleGroupAutoRotation',
@@ -11359,7 +11359,7 @@ export function createMutators(
             asyncTasks.push(async () => {
               try {
                 await initializeRotationForGroup(userGroupId);
-                requestGroupDrain(userGroupId, 'rotation');
+                requestGroupDrain(userGroupId, authData.workspaceId, 'rotation');
               } catch (error) {
                 logger.error(`[TOGGLE-ROTATION] Failed to initialize rotation for group ${userGroupId}:`, error);
               }
