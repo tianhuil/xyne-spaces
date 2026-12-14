@@ -21,6 +21,7 @@ import { fillPriorityPrompt, formatSummaryPrompt, stripHtmlText } from './utils/
 import { buildMailMime, textToBase64, toBase64Url } from './utils/mailMime.js';
 import { UNKNOWN_GROUP_MARKER, replaceUnknownGroupMentions } from './utils/unknownGroupMentions.js';
 import { buildCallSummary } from './utils/callSummary.js';
+import { buildMeetTranscript } from './utils/meetTranscript.js';
 import { type MessageType } from '@xyne/spec';
 import { COMPOSE_TEMPLATES, UnreadableString, isComposeTemplateName, type ComposeTemplate, type ComposeTemplateName } from '@xyne/spec';
 import type { z } from 'zod';
@@ -30,6 +31,7 @@ type ComposeBuilders = { [N in ComposeTemplateName]: (inputs: z.input<(typeof CO
 export const COMPOSE_BUILDERS: ComposeBuilders = {
   canvasMarkdown: inputs => JSON.stringify({ markdown: inputs.markdown }),
   callSummary: inputs => JSON.stringify(buildCallSummary(inputs)),
+  meetTranscript: inputs => JSON.stringify(buildMeetTranscript(inputs.pages, inputs.names)),
   // ─── compose ─────────────────────────────────────────────────────────────────────────────────
   forwardedMessage: inputs =>
     buildForwardedMessageContent({

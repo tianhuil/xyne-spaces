@@ -670,6 +670,18 @@ export const canvasMarkdownTemplate = declareComposeTemplate({
   inputs: z.object({ markdown: z.string(), canvasId: z.string() }),
 });
 
+/**
+ * A Google Meet transcript as a call's sealed transcript object. The encryption service sets both
+ * inputs: `pages` (the egress proxy's `meet-transcript` answers, decrypted there: one
+ * `{ transcriptEntries }` JSON per transcript) and `names` (participant resource name → display
+ * name, as the backend sent them). Returns `{ entries, formatted, numbered, stats }` as JSON; the
+ * encryption service seals it under the call's transcript key.
+ */
+export const meetTranscriptTemplate = declareComposeTemplate({
+  name: 'meetTranscript',
+  inputs: z.object({ pages: z.array(z.string()), names: z.record(z.string(), z.string()) }),
+});
+
 /** Every compose template, by name: the names the encryption service and the transformer accept. */
 export const COMPOSE_TEMPLATES = {
   canvasMarkdown: canvasMarkdownTemplate,
@@ -711,6 +723,7 @@ export const COMPOSE_TEMPLATES = {
   callInvitationIcs: callInvitationIcsTemplate,
   mailMime: mailMimeTemplate,
   callSummary: callSummaryTemplate,
+  meetTranscript: meetTranscriptTemplate,
 } as const;
 
 export type ComposeTemplateName = keyof typeof COMPOSE_TEMPLATES;
