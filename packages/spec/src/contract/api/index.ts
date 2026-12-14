@@ -489,6 +489,7 @@ export const auth = defineAuth(api, {
   },
   test: {
     channelParticipants: 'public',
+    desk: 'session',
     login: 'public',
     logout: 'public',
   },
