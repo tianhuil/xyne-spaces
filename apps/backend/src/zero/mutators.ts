@@ -198,6 +198,7 @@ import { releaseDevTicketNotifyService } from '@/services/release/releaseDevTick
 import { EntitySequenceService } from '@/services/entitySequenceService';
 import { isEncryptedBlob } from '@xyne/shared/crypto/canvasBlob';
 import { dropCanvasVersionObjects } from '@/services/canvasMigration/sweep';
+import { syncCanvasVersionObject } from '@/services/canvasVersions';
 
 import { nudgeRegistry } from '@/nudges/registry';
 import { initializeRotationForGroup } from '@/utils/rotationEngine';
@@ -10539,6 +10540,7 @@ export function createMutators(
             return;
           }
 
+          await syncCanvasVersionObject(authData.workspaceId, canvasId, id, content);
           await tx.mutate.canvas_versions.insert({
             workspaceId: authData.workspaceId,
             id,
@@ -10644,6 +10646,7 @@ export function createMutators(
             await tx.mutate.canvas_versions.delete({ id });
             return;
           }
+          await syncCanvasVersionObject(version.workspaceId, version.canvasId, id, content);
           await tx.mutate.canvas_versions.update({ id, content: content as never, contentHash, updatedAt: timestamp });
         },
       ),
