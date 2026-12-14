@@ -578,6 +578,7 @@ import {
   canvasMigrationM2Verify,
   canvasMigrationM2Status,
   canvasMigrationSweep,
+  canvasMigrationDocKeyRepair,
   sdlcRepositoryContext,
   sdlcResetSandboxProfile,
   sdlcResolveRepositoryLink,
@@ -1907,6 +1908,7 @@ export const routes = implement(api, {
       m2Verify: canvasMigrationM2Verify,
       m2Status: canvasMigrationM2Status,
       sweep: canvasMigrationSweep,
+      docKeyRepair: canvasMigrationDocKeyRepair,
     },
   },
   auditLogs: {
