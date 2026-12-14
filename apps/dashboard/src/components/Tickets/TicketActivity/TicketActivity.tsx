@@ -82,6 +82,7 @@ type ActivityValue = Partial<
       isAiClassification?: boolean;
       autoAssigned?: boolean;
       waitedMs?: number;
+      overLimit?: boolean;
     }
 >;
 
@@ -225,6 +226,7 @@ export const getActivityDescription = (
               to{' '}
               <span className='font-semibold'>{getUserDisplayName(newUser) || 'Unassigned'}</span>
               {(value?.waitedMs ?? 0) >= 60_000 && ` from the queue · waited ${waited}`}
+              {value?.overLimit && ' · over the workload limit'}
             </>
           ),
           hideActorName: true,

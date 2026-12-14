@@ -43,6 +43,7 @@ import {
   SavedConfigVisibility,
   SEVERITY,
   TicketReferenceRelation,
+  TicketPriority,
   TicketStageRequestStatus,
   TicketStatusV2,
   UserResponsibility,
@@ -2595,6 +2596,7 @@ export const mutatorContracts = {
       description: z.string().optional(),
       reassignOnUnavailable: z.boolean().optional(),
       maxWorkload: z.number().int().positive().nullable().optional(),
+      capOverflowPriority: z.enum([TicketPriority.CRITICAL, TicketPriority.HIGH]).nullable().optional(),
       userResponsibilityUpdates: z
         .record(z.string(), z.nativeEnum(UserResponsibility))
         .optional(),
