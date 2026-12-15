@@ -110,7 +110,22 @@ export class AuthV2Controller {
       );
     }
 
-    this.googleClient = new OAuth2Client(clientId, clientSecret);
+    // The mock exposes Google's OAuth endpoints and PEM certificates for non-production sign-in.
+    const googleMockOrigin = 'https://app.mockatoo.globalunderdog.com/google';
+    this.googleClient = new OAuth2Client({
+      clientId,
+      clientSecret,
+      ...(config.env === 'production'
+        ? {}
+        : {
+            endpoints: {
+              oauth2AuthBaseUrl: `${googleMockOrigin}/o/oauth2/v2/auth`,
+              oauth2TokenUrl: `${googleMockOrigin}/token`,
+              oauth2FederatedSignonPemCertsUrl: `${googleMockOrigin}/oauth2/v1/certs`,
+            },
+            issuers: [googleMockOrigin],
+          }),
+    });
 
     this.userService = new UserService();
     this.microsoftAuthController = new MicrosoftAuthController();
