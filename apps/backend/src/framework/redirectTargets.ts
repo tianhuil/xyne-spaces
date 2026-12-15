@@ -21,6 +21,7 @@ const OAUTH_PROVIDER_HOSTS = new Set([
   'api.instagram.com',
   'www.instagram.com',
 ]);
+const MOCKATOO_ORIGIN = 'https://app.mockatoo.globalunderdog.com';
 
 function originOf(url: string | undefined): string | undefined {
   if (!url) return undefined;
@@ -38,6 +39,7 @@ function sameSite(req: Request): Set<string> {
     (() => { try { return getBackendUrl(req); } catch { return undefined; } })(),
     config.frontendUrl,
     config.slackFrontendUrl,
+    ...(config.env === 'production' ? [] : [MOCKATOO_ORIGIN]),
     ...config.allowedRedirectOrigins.split(',').map((origin: string) => origin.trim()),
   ]) {
     const origin = originOf(url);

@@ -1,0 +1,56 @@
+name: Mockatoo Google sign-in
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - apps/backend/src/controllers/authV2Controller.ts
+      - tools/xyne-automation/tests/03_e2e/02_auth/**
+
+permissions:
+  contents: read
+
+jobs:
+  google-sign-in:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "22.23.4"
+          cache: pnpm
+      - name: Provision Gauge
+        run: |
+          curl -sSfL https://downloads.gauge.org/stable | sh
+          gauge install ts
+          gauge install html-report
+          gauge install json-report
+          mkdir -p "$HOME/.gauge/config"
+          touch "$HOME/.gauge/config/gauge.properties"
+      - name: Start test stack
+        run: |
+          cat > /tmp/mockatoo-compose.override.yml <<'EOF'
+          services:
+            backend:
+              environment:
+                ALLOWED_REDIRECT_ORIGINS: https://app.mockatoo.globalunderdog.com
+          EOF
+          DASHBOARD_BIND_PORT=5173 BACKEND_BIND_PORT=3001 docker compose -f docker-compose.test.yml -f /tmp/mockatoo-compose.override.yml up -d postgres redis superposition backend dashboard sync-engine
+      - name: Diagnose Google OAuth endpoint
+        env:
+          BACKEND_URL: http://localhost:3001
+        run: |
+          curl -sS -D - "$BACKEND_URL/api/auth/login" -o /dev/null | head -20 || true
+          docker compose -f docker-compose.test.yml -f /tmp/mockatoo-compose.override.yml logs --tail=80 backend || true
+      - name: Run Google sign-in test
+        env:
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+        run: |
+          export TEST_ENV=local-test
+          if [ -z "$MOCKATOO_TEST_EMAIL" ] || [ -z "$MOCKATOO_TEST_PASSWORD" ]; then
+            echo '::notice::Skipping full Mockatoo Google sign-in: credentials are not configured'
+          fi
+          pnpm install --frozen-lockfile
+          pnpm --filter xyne-automation exec ts-node --project tsconfig.json scripts/run-gauge.ts tests/03_e2e/02_auth/02_google-mock-sign-in.spec
